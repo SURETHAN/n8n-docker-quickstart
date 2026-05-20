@@ -1,0 +1,35 @@
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:${N8N_VERSION:-latest}
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "${N8N_PORT:-5678}:5678"
+    environment:
+      # --- General ---
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-UTC}
+      - TZ=${GENERIC_TIMEZONE:-UTC}
+      # --- Host / access ---
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
+      - WEBHOOK_URL=${WEBHOOK_URL:-http://localhost:5678/}
+      # Allow http access from a browser on localhost / LAN (dev lab only)
+      - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-false}
+      # --- Persistence (SQLite stored inside /home/node/.n8n) ---
+      - DB_TYPE=sqlite
+      # Encrypts saved credentials; keep this stable so credentials survive restarts
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-please-change-this-key}
+      # Silence non-critical permission warning on the mounted volume
+      - N8N_RUNNERS_ENABLED=true
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+    volumes:
+      # Named volume -> survives `docker compose down` and `stop`.
+      # Only `docker compose down -v` deletes it.
+      - n8n_data:/home/node/.n8n
+      # Folder for reading/writing files from workflows (optional, handy for a lab)
+      - ./local-files:/files
+
+volumes:
+  n8n_data:
+    name: n8n_data

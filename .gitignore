@@ -1,0 +1,9 @@
+# Local secrets / config — never commit
+.env
+
+# Files written by workflows at runtime
+local-files/*
+!local-files/.gitkeep
+
+# Local editor / agent settings
+.claude/
